@@ -7,7 +7,7 @@ import { ApiError } from '../services/request'
 interface OrderState {
   // Flash orders
   orders: FlashOrderItem[]
-  buyStatus: 'idle' | 'queuing' | 'queued' | 'sold_out' | 'error'
+  buyStatus: 'idle' | 'queuing' | 'queued' | 'sold_out' | 'already_bought' | 'error'
   // 購入直後の支払いに使う注文ID（購入成功時にセットされる）
   currentOrderId: string | null
 
@@ -54,6 +54,9 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       // 売り切れ（10001）は「エラー」ではなく専用の sold_out 画面を出す
       if (e instanceof ApiError && e.code === 10001) {
         set({ buyStatus: 'sold_out' })
+      } else if (e instanceof ApiError && e.code === 10004) {
+        // 購入済み（10004）も「エラー」ではなく案内を出す（1アカウント1点まで）
+        set({ buyStatus: 'already_bought' })
       } else {
         set({ buyStatus: 'error' })
       }

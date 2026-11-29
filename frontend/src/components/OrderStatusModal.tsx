@@ -93,6 +93,21 @@ export default function OrderStatusModal({ saleName, price, onClose, onProceedPa
             </div>
           )}
 
+          {/* Already bought（1アカウント1点まで） */}
+          {buyStatus === 'already_bought' && (
+            <div className="text-center py-8">
+              <p className="text-paper font-semibold mb-2">この商品はすでに購入済みです</p>
+              <p className="text-[13px] text-muted mb-4">
+                おひとり様1点までとなっております。
+                <br />
+                ご注文の状況はマイページでご確認いただけます。
+              </p>
+              <button className="btn-base bg-flash" onClick={handleClose}>
+                閉じる
+              </button>
+            </div>
+          )}
+
           {/* Error */}
           {buyStatus === 'error' && (
             <div className="text-center py-8">

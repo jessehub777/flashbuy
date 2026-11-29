@@ -119,10 +119,14 @@ ok "data 完了"
 # ------------------------------------------------------------------------------
 log "apply: lambda"
 # state に無い Log Group が残っていると CreateLogGroup が AlreadyExists で落ちるため、先に消す
+# state list は init 前だと失敗するため先に init する（CI の新しいチェックアウトには .terraform が無い）。
+# `| grep -q` は pipefail 下で SIGPIPE により誤判定し得るので、変数に受けてから調べる。
+tf lambda init -input=false >/dev/null || true
+LAMBDA_STATE="$(tf lambda state list 2>/dev/null || true)"
 for fn in lottery-drawer order-expirer; do
   res="aws_cloudwatch_log_group.${fn//-/_}"
   name="/aws/lambda/flashbuy-${fn}-dev"
-  if ! tf lambda state list 2>/dev/null | grep -qx "$res"; then
+  if ! grep -qx "$res" <<<"$LAMBDA_STATE"; then
     aws logs delete-log-group --log-group-name "$name" --region "$REGION" 2>/dev/null \
       && warn "残っていた Log Group を削除しました: $name" || true
   fi
@@ -186,7 +190,8 @@ log "apply: frontend（CloudFront の /api/* origin を新しい ALB に向け�
 # spindown で frontend を残した場合、CloudFront は作り直されない（ID・URL とも不変）。
 # apply の前に state を見て判定しておき、最後の案内を出し分ける。
 FRONTEND_KEPT=0
-if tf frontend state list 2>/dev/null | grep -q 'aws_cloudfront_distribution'; then
+tf frontend init -input=false >/dev/null || true
+if grep -q 'aws_cloudfront_distribution' <<<"$(tf frontend state list 2>/dev/null || true)"; then
   FRONTEND_KEPT=1
 fi
 

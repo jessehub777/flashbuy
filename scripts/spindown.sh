@@ -405,7 +405,16 @@ ok "コメントアウト完了（バックアップ: $(basename "$DATA_TF_BAK")
 # ただし、この apply は「state に RDS が残っている」ときだけ実行する。
 # 途中まで destroy が進んだ後に再実行すると、apply が消したリソース
 # （VPC / サブネット / RDS / Redis）を作り直してしまうため。
-if tf data state list 2>/dev/null | grep -q 'aws_db_instance'; then
+#
+# state list は init 前だと失敗する（CI の新しいチェックアウトには .terraform が無い）。
+# 失敗を「RDS 無し」と誤判定して apply を飛ばすと、destroy が
+# "Cannot delete protected DB Instance" で落ちる（CI で実際に落ちた）ため、先に init する。
+# また `| grep -q` は pipefail 下で SIGPIPE により誤って偽になり得るので、変数に受けてから調べる。
+tf data init -input=false >/dev/null \
+  || die "data の init に失敗しました。AWS の認証情報とネットワークを確認してください"
+DATA_STATE="$(tf data state list)" \
+  || die "data の state を読めませんでした。AWS の認証情報とネットワークを確認してください"
+if grep -q 'aws_db_instance' <<<"$DATA_STATE"; then
   log "AWS 側の削除保護を解除します（apply・数分かかります）"
   tf_apply data \
     || die "data の apply に失敗しました（3 回試行）。AWS の認証情報とネットワークを確認してください。このスクリプトは再実行しても安全です"

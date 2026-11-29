@@ -36,7 +36,7 @@ concurrency:
 env:
   # ローカルの terraform バージョンと揃える
   TF_VERSION: 1.15.8
-  AWS_REGION: ap-northeast-1
+  AWS_REGION: ap-southeast-2
   # data / lambda / compute モジュールの必須変数（tfvars は git に無いので Secret から渡す）
   TF_VAR_db_password: ${{ secrets.TF_VAR_DB_PASSWORD }}
 

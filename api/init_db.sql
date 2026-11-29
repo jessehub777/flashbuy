@@ -126,13 +126,13 @@ INSERT INTO
   users (id, email, display_name, role)
 VALUES
   (
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     'user@flashbuy.demo',
     '王迎新',
     'user'
   ),
   (
-    'c7943ac8-d081-7072-c66f-7226d92bbf4e',
+    'a9ae4408-6011-70dc-92ef-099fea8b8492',
     'admin@flashbuy.demo',
     'オーナー',
     'admin'
@@ -612,7 +612,7 @@ INSERT INTO
 VALUES
   (
     'f1a2c3b4-5d6e-4f7a-8b91-2c3d4e5f6a07',
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     '21e7f4a9-5c2b-4d8e-9a13-6f0b2c1d4e51',
     12000,
     'PAID',
@@ -622,7 +622,7 @@ VALUES
   ),
   (
     'a7b8c9d1-2e3f-4a4b-9c52-3d4e5f6a7b18',
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     '3a6f8c12-9b4d-4e7a-8f35-2d1c9b6e4a95',
     29800,
     'UNPAID',
@@ -632,7 +632,7 @@ VALUES
   ),
   (
     'b2c3d4e5-6f7a-4b8c-9d13-4e5f6a7b8c29',
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     '4c8a1f63-2d5e-4b9a-8c07-3f6e2a9d1b73',
     158000,
     'CANCELLED',
@@ -656,7 +656,7 @@ INSERT INTO
 VALUES
   (
     'd1e2f3a4-5b6c-4c7d-8e94-5f6a7b8c9d30',
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     'a1c9e3b7-4d8f-4a2b-9c16-7e5d3f1a8b41',
     0,
     1200,
@@ -667,7 +667,7 @@ VALUES
   ),
   (
     'e5f6a7b8-9c0d-4d1e-9f25-6a7b8c9d0e41',
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     'c5d8b2e6-3a7f-4c1b-9d14-7e5a3f6c2b63',
     0,
     1200,
@@ -678,7 +678,7 @@ VALUES
   ),
   (
     'f9a0b1c2-3d4e-4e5f-9a36-7b8c9d0e1f52',
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     'c7d1a4e9-3b8f-4c2a-9d58-6f2e4b7c3a18',
     0,
     1200,
@@ -689,7 +689,7 @@ VALUES
   ),
   (
     'a3b4c5d6-7e8f-4f1a-9b47-8c9d0e1f2a63',
-    '9744da98-5011-70f4-36dc-f619e87e5ce2',
+    'd9be5468-90c1-70ae-3b64-ad8f97a8d7d6',
     'b6c9d3e7-2f5a-4c1b-9a36-5d8e4f2a7c85',
     0,
     1200,

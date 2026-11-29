@@ -17,7 +17,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TF="$ROOT/terraform"
-REGION="ap-northeast-1"
+REGION="ap-southeast-2"
 FAMILY="flashbuy-dbinit-dev"
 
 log()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
@@ -47,7 +47,7 @@ BUCKET="$(tfout frontend S3_BUCKET_DEV)"
 # SQL を S3 に置き、短命の署名付き URL を発行する
 # ------------------------------------------------------------------------------
 KEY="_dbinit/$(basename "$SQL_FILE")"
-log "SQL を S3 に転送（s3://$BUCKET/$KEY）"
+log "SQL を S3 に転送（s3://$BUCKET/${KEY}）"
 aws s3 cp "$SQL_FILE" "s3://$BUCKET/$KEY" --region "$REGION" --only-show-errors
 SQL_URL="$(aws s3 presign "s3://$BUCKET/$KEY" --expires-in 900 --region "$REGION")"
 
@@ -73,12 +73,12 @@ TD_ARN="$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
 EXEC_ROLE="$(aws ecs describe-task-definition --task-definition "$TD_ARN" \
   --region "$REGION" --query 'taskDefinition.executionRoleArn' --output text)"
 LOG_GROUP="$(aws ecs describe-task-definition --task-definition "$TD_ARN" \
-  --region "$REGION" --query 'taskDefinition.containerDefinitions[0].logConfiguration.options.awslogs-group' --output text)"
+  --region "$REGION" --query 'taskDefinition.containerDefinitions[0].logConfiguration.options."awslogs-group"' --output text)"
 
 # ------------------------------------------------------------------------------
 # 使い捨てのタスク定義を登録する
 # ------------------------------------------------------------------------------
-log "タスク定義を登録（$FAMILY）"
+log "タスク定義を登録（${FAMILY}）"
 TD_FILE="$(mktemp)"
 export FAMILY DB_HOST DB_PORT DB_NAME DB_USER DB_PASS SQL_URL EXTRA_ARGS EXEC_ROLE LOG_GROUP REGION
 python3 - "$TD_FILE" <<'PY'
@@ -146,7 +146,7 @@ if [[ "$EXIT_CODE" != "0" ]]; then
   printf '\n--- CloudWatch Logs (%s / %s) ---\n' "$LOG_GROUP" "$STREAM"
   aws logs get-log-events --log-group-name "$LOG_GROUP" --log-stream-name "$STREAM" \
     --region "$REGION" --query 'events[].message' --output text || true
-  die "psql が失敗しました（exit=$EXIT_CODE）"
+  die "psql が失敗しました（exit=${EXIT_CODE}）"
 fi
 
 ok "完了しました（exit=0）"

@@ -13,7 +13,7 @@ variable "environment" {
 variable "aws_region" {
   type        = string
   description = "リージョン"
-  default     = "ap-northeast-1"
+  default     = "ap-southeast-2"
 }
 
 variable "image_tag" {

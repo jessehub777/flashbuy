@@ -8,16 +8,16 @@ terraform {
   }
   # S3 Remote State（terraform/state で作成したバケットを使用）
   backend "s3" {
-    bucket       = "flashbuy-terraform-state"
+    bucket       = "flashbuy-terraform-state-299985378716"
     key          = "storage/terraform.tfstate"
-    region       = "ap-northeast-1"
+    region       = "ap-southeast-2"
     use_lockfile = true
     encrypt      = true
   }
 }
 
 provider "aws" {
-  region = "ap-northeast-1"
+  region = "ap-southeast-2"
 
   default_tags {
     tags = {

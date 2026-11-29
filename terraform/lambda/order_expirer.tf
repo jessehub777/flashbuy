@@ -95,7 +95,7 @@ resource "aws_lambda_function" "order_expirer" {
   # 食い尽くすのを防ぐ。1 呼び出し = 1 接続（SetMaxOpenConns(1)）なので、
   # API 側のプール 50 と合わせて max_connections 79 に収まる範囲に抑える。
   # 上限を超えてスロットルされたイベントは、リトライと毎分のスキャンで回収される
-  reserved_concurrent_executions = 10
+  # reserved_concurrent_executions = 10  # アカウントの同時実行上限が 10 のため無効化
 
   # RDSとElastiCacheは同じVPC内のため、プライベートサブネットから到達できる
   vpc_config {

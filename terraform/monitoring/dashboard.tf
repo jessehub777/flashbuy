@@ -28,7 +28,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 6
         properties = {
           title  = "ALB リクエストと 5xx"
-          region = "ap-northeast-1"
+          region = "ap-southeast-2"
           view   = "timeSeries"
           stat   = "Sum"
           period = 300
@@ -47,7 +47,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 6
         properties = {
           title  = "ALB 応答時間と異常ターゲット"
-          region = "ap-northeast-1"
+          region = "ap-southeast-2"
           view   = "timeSeries"
           period = 300
           metrics = [
@@ -64,7 +64,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 6
         properties = {
           title  = "ECS タスクの CPU / メモリ"
-          region = "ap-northeast-1"
+          region = "ap-southeast-2"
           view   = "timeSeries"
           period = 300
           metrics = [
@@ -81,7 +81,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 6
         properties = {
           title  = "RDS CPU / 接続数"
-          region = "ap-northeast-1"
+          region = "ap-southeast-2"
           view   = "timeSeries"
           period = 300
           metrics = [
@@ -98,7 +98,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 6
         properties = {
           title  = "Lambda 実行回数とエラー"
-          region = "ap-northeast-1"
+          region = "ap-southeast-2"
           view   = "timeSeries"
           stat   = "Sum"
           period = 300
@@ -118,7 +118,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         height = 6
         properties = {
           title  = "ElastiCache CPU（在庫ロックの要）"
-          region = "ap-northeast-1"
+          region = "ap-southeast-2"
           view   = "timeSeries"
           period = 300
           metrics = [

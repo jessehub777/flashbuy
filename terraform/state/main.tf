@@ -5,10 +5,10 @@
 # ==============================================================================
 
 resource "aws_s3_bucket" "terraform_state" {
-  bucket = "flashbuy-terraform-state"
+  bucket = "flashbuy-terraform-state-299985378716"
 
   tags = {
-    Name      = "flashbuy-terraform-state"
+    Name      = "flashbuy-terraform-state-299985378716"
     Project   = "FlashBuy"
     ManagedBy = "Terraform"
   }

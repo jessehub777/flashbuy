@@ -28,19 +28,19 @@ redis:
   db: 0
 
 aws:
-  region: ap-northeast-1
+  region: ap-southeast-2
   access_key_id: ""
   secret_access_key: ""
-  s3_bucket_name: "flashbuy-images-dev"
+  s3_bucket_name: "flashbuy-images-dev-299985378716"
 
 cognito:
-  region: ap-northeast-1
-  user_pool_id: "ap-northeast-1_xxxxxxxxx"
+  region: ap-southeast-2
+  user_pool_id: "ap-southeast-2_xxxxxxxxx"
   app_client_id: "xxxxxxxxxxxxxxxxxx"
 
 # EventBridge Scheduler（空欄のままなら各種スケジュール登録はスキップされる）
 scheduler:
-  region: ap-northeast-1
+  region: ap-southeast-2
   schedule_group_name: ""
   drawer_function_arn: ""
   expirer_function_arn: ""

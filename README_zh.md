@@ -12,7 +12,7 @@
 
 | | |
 |---|---|
-| 演示 | <https://d3vk1w3oavfogf.cloudfront.net>（登录页的按钮可以直接以普通用户 / 管理员身份登录） |
+| 演示 | <https://drsy779pqp35a.cloudfront.net>（登录页的按钮可以直接以普通用户 / 管理员身份登录） |
 | 期间 | 2026年8月〜10月（约 11 周），个人开发 |
 | 支付 | 模拟实现，服务端有 40% 的概率返回失败 |
 
@@ -286,7 +286,7 @@ flashList, err := cache.Remember(cache.KeyFlashList, cache.TTLList,
 
 ## 7. 基础设施
 
-区域是 `ap-northeast-1`。选 ECS Fargate 是因为不用管服务器，常驻进程可以复用 DB 和 Redis 的连接。过期处理和抽签是在固定时刻、几秒就结束的处理，所以用 Lambda。
+区域是 `ap-southeast-2`（悉尼），因为个人账号的限制只能用这个区域。选 ECS Fargate 是因为不用管服务器，常驻进程可以复用 DB 和 Redis 的连接。过期处理和抽签是在固定时刻、几秒就结束的处理，所以用 Lambda。
 
 ### 7.1 网络
 

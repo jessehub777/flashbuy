@@ -9,14 +9,14 @@
 data "terraform_remote_state" "data" {
   backend = "s3"
   config = {
-    bucket = "flashbuy-terraform-state"
+    bucket = "flashbuy-terraform-state-299985378716"
     key    = "data/terraform.tfstate"
-    region = "ap-northeast-1"
+    region = "ap-southeast-2"
   }
 }
 
 locals {
-  region = "ap-northeast-1"
+  region = "ap-southeast-2"
 }
 
 # ==============================================================================

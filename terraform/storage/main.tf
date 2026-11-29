@@ -4,8 +4,11 @@
 # 画像はAPIサーバーを経由しないため、バケット側にCORS設定が必要。
 # ==============================================================================
 
+# S3 のバケット名は全アカウントで一意。アカウント ID を付けて、作り直しても名前が衝突しないようにする
+data "aws_caller_identity" "current" {}
+
 resource "aws_s3_bucket" "images" {
-  bucket = "${var.project_name}-images-${var.environment}"
+  bucket = "${var.project_name}-images-${var.environment}-${data.aws_caller_identity.current.account_id}"
 
   tags = {
     Name = "${var.project_name}-images-${var.environment}"

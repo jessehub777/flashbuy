@@ -6,9 +6,9 @@ data "aws_caller_identity" "current" {}
 data "terraform_remote_state" "compute" {
   backend = "s3"
   config = {
-    bucket = "flashbuy-terraform-state"
+    bucket = "flashbuy-terraform-state-299985378716"
     key    = "compute/terraform.tfstate"
-    region = "ap-northeast-1"
+    region = "ap-southeast-2"
   }
 }
 

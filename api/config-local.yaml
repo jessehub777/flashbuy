@@ -22,7 +22,7 @@ aws:
   secret_access_key: ""
   # 商品画像バケット名（terraform/storage の output images_bucket_name）。
   # 空の場合は画像アップロードが無効になる（Presign がエラーを返す）
-  s3_bucket_name: "flashbuy-images-dev"
+  s3_bucket_name: "flashbuy-images-dev-299985378716"
 
 cognito:
   region: ap-northeast-1

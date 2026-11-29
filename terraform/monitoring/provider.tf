@@ -7,16 +7,16 @@ terraform {
     }
   }
   backend "s3" {
-    bucket       = "flashbuy-terraform-state"
+    bucket       = "flashbuy-terraform-state-299985378716"
     key          = "monitoring/terraform.tfstate"
-    region       = "ap-northeast-1"
+    region       = "ap-southeast-2"
     use_lockfile = true
     encrypt      = true
   }
 }
 
 provider "aws" {
-  region = "ap-northeast-1"
+  region = "ap-southeast-2"
 
   default_tags {
     tags = {

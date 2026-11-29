@@ -8,9 +8,9 @@ terraform {
   }
   # S3 Remote State（terraform/state で作成したバケットを使用）
   backend "s3" {
-    bucket = "flashbuy-terraform-state"
+    bucket = "flashbuy-terraform-state-299985378716"
     key    = "data/terraform.tfstate"
-    region = "ap-northeast-1"
+    region = "ap-southeast-2"
     # DynamoDB によるロック（use_lockfile は dynamodb_table の新しい指定方法）
     use_lockfile = true
     encrypt      = true
@@ -18,7 +18,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-northeast-1"
+  region = "ap-southeast-2"
 
   default_tags {
     tags = {

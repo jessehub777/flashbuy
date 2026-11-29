@@ -11,16 +11,16 @@ terraform {
   # S3 Remote State（他モジュールと同じ。既存のlocal stateからの移行は
   # terraform init -migrate-state で行う）
   backend "s3" {
-    bucket       = "flashbuy-terraform-state"
+    bucket       = "flashbuy-terraform-state-299985378716"
     key          = "auth/terraform.tfstate"
-    region       = "ap-northeast-1"
+    region       = "ap-southeast-2"
     use_lockfile = true
     encrypt      = true
   }
 }
 
 provider "aws" {
-  region = "ap-northeast-1"
+  region = "ap-southeast-2"
 
   default_tags {
     tags = {

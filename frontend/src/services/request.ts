@@ -158,7 +158,7 @@ export async function requestPost<T>(path: string, body?: unknown): Promise<T> {
 // 商品画像の公開URLの基点（Vite の環境変数。未設定の場合はdevバケットにフォールバック）
 // .env.local 等で VITE_S3_PUBLIC_BASE を設定すれば本番（CloudFront等）に切り替えられる
 const S3_PUBLIC_BASE =
-  import.meta.env.VITE_S3_PUBLIC_BASE || 'https://flashbuy-images-dev.s3.ap-northeast-1.amazonaws.com'
+  import.meta.env.VITE_S3_PUBLIC_BASE || 'https://flashbuy-images-dev-299985378716.s3.ap-southeast-2.amazonaws.com'
 
 // imageS3Key を表示用の imageUrl（完全な公開URL）に変換する補助関数。
 // DBにはS3のキー（例: products/2026/09/xxx.jpg）だけが保存されているため、

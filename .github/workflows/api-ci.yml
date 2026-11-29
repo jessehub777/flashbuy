@@ -79,7 +79,7 @@ jobs:
       id-token: write
       contents: read
     env:
-      AWS_REGION: ap-northeast-1
+      AWS_REGION: ap-southeast-2
       ECR_REPOSITORY: flashbuy-api-dev
     steps:
       - uses: actions/checkout@v4

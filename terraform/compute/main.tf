@@ -2,36 +2,36 @@
 data "terraform_remote_state" "data" {
   backend = "s3"
   config = {
-    bucket = "flashbuy-terraform-state"
+    bucket = "flashbuy-terraform-state-299985378716"
     key    = "data/terraform.tfstate"
-    region = "ap-northeast-1"
+    region = "ap-southeast-2"
   }
 }
 
 data "terraform_remote_state" "auth" {
   backend = "s3"
   config = {
-    bucket = "flashbuy-terraform-state"
+    bucket = "flashbuy-terraform-state-299985378716"
     key    = "auth/terraform.tfstate"
-    region = "ap-northeast-1"
+    region = "ap-southeast-2"
   }
 }
 
 data "terraform_remote_state" "storage" {
   backend = "s3"
   config = {
-    bucket = "flashbuy-terraform-state"
+    bucket = "flashbuy-terraform-state-299985378716"
     key    = "storage/terraform.tfstate"
-    region = "ap-northeast-1"
+    region = "ap-southeast-2"
   }
 }
 
 data "terraform_remote_state" "lambda" {
   backend = "s3"
   config = {
-    bucket = "flashbuy-terraform-state"
+    bucket = "flashbuy-terraform-state-299985378716"
     key    = "lambda/terraform.tfstate"
-    region = "ap-northeast-1"
+    region = "ap-southeast-2"
   }
 }
 

@@ -56,21 +56,21 @@ resource "aws_iam_role_policy" "github_actions_terraform_plan_state" {
         Action = ["s3:ListBucket"]
         Resource = [
           # state バケットは state モジュール（local backend）で作ったものなので固定名で指定
-          "arn:aws:s3:::flashbuy-terraform-state"
+          "arn:aws:s3:::flashbuy-terraform-state-299985378716"
         ]
       },
       {
         # state の読み取り（remote_state 参照を含む）
         Effect   = "Allow"
         Action   = ["s3:GetObject"]
-        Resource = ["arn:aws:s3:::flashbuy-terraform-state/*"]
+        Resource = ["arn:aws:s3:::flashbuy-terraform-state-299985378716/*"]
       },
       {
         # plan 時のロック取得・解放。ロックファイル（*.tflock）に限定する。
         # バケット全体に DeleteObject を許すと state 本体を消せてしまうため
         Effect   = "Allow"
         Action   = ["s3:PutObject", "s3:DeleteObject"]
-        Resource = ["arn:aws:s3:::flashbuy-terraform-state/*.tflock"]
+        Resource = ["arn:aws:s3:::flashbuy-terraform-state-299985378716/*.tflock"]
       }
     ]
   })
@@ -88,7 +88,7 @@ resource "aws_iam_role_policy" "github_actions_terraform_plan_secret" {
       {
         Effect   = "Allow"
         Action   = ["secretsmanager:GetSecretValue"]
-        Resource = ["arn:aws:secretsmanager:ap-northeast-1:${data.aws_caller_identity.current.account_id}:secret:flashbuy/db-password/dev-*"]
+        Resource = ["arn:aws:secretsmanager:ap-southeast-2:${data.aws_caller_identity.current.account_id}:secret:flashbuy/db-password/dev-*"]
       }
     ]
   })

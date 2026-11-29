@@ -33,7 +33,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TF="$ROOT/terraform"
-REGION="ap-northeast-1"
+REGION="ap-southeast-2"
 IMAGE_TAG="latest"
 
 log()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
@@ -118,6 +118,15 @@ ok "data 完了"
 # 4. lambda（data の private subnet と RDS ホストを参照する）
 # ------------------------------------------------------------------------------
 log "apply: lambda"
+# state に無い Log Group が残っていると CreateLogGroup が AlreadyExists で落ちるため、先に消す
+for fn in lottery-drawer order-expirer; do
+  res="aws_cloudwatch_log_group.${fn//-/_}"
+  name="/aws/lambda/flashbuy-${fn}-dev"
+  if ! tf lambda state list 2>/dev/null | grep -qx "$res"; then
+    aws logs delete-log-group --log-group-name "$name" --region "$REGION" 2>/dev/null \
+      && warn "残っていた Log Group を削除しました: $name" || true
+  fi
+done
 tf_apply lambda
 ok "lambda 完了"
 

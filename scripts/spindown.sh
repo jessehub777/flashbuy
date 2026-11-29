@@ -41,7 +41,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TF="$ROOT/terraform"
 DATA_TF="$TF/data/main.tf"
 DATA_TF_BAK="$TF/data/main.tf.spindown.bak"
-REGION="ap-northeast-1"
+REGION="ap-southeast-2"
 
 # terraform/frontend のバケット名は ${project_name}-frontend-${environment}-${account_id}。
 # terraform/frontend 側の project_name と一致させること（不一致だと空にすべき
@@ -66,7 +66,7 @@ tf() {
 #
 # さらに apply / destroy は一時的なネットワーク障害で落ちることがある。実際に
 # lambda の plan が以下で失敗した事例がある（DNS が一時的に引けなかっただけ）:
-#   dial tcp: lookup sns.ap-northeast-1.amazonaws.com: no such host
+#   dial tcp: lookup sns.ap-southeast-2.amazonaws.com: no such host
 # terraform の apply / destroy は再実行しても壊れない（冪等）ため、
 # 失敗したら少し待ってやり直す。
 tf_run() {

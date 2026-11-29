@@ -16,6 +16,7 @@
 # ==============================================================================
 
 name: Lambda CD
+run-name: Lambda CD ${{ github.ref_name }}
 
 # 前提（初回のみ）:
 #   1. terraform を shared → lambda の順に apply（OIDC Provider は shared が作る）

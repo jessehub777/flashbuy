@@ -14,6 +14,7 @@
 # ==============================================================================
 
 name: CI Notify
+run-name: "CI Notify: ${{ github.event.workflow_run.name }} #${{ github.event.workflow_run.run_number }} (${{ github.event.workflow_run.conclusion }})"
 
 on:
   workflow_run:

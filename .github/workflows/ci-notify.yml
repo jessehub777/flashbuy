@@ -25,6 +25,7 @@ on:
       - "Lambda CD"
       - "Terraform CI"
       - "Frontend CI/CD"
+      - "Demo Schedule"
     types: [completed]
 
 permissions:

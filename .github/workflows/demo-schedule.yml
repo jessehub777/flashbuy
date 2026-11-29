@@ -1,0 +1,157 @@
+# ==============================================================================
+# Demo Schedule（デモ環境の自動停止・起動）
+#
+# 平日の昼だけ環境を動かし、夜と土日は止めて費用を抑える。
+#   起動: 平日 8:15（日本時間）ごろ  → scripts/spinup.sh（約 30 分。DB のデータも毎朝作り直す）
+#   停止: 平日 19:00（日本時間）     → scripts/spindown.sh（KEEP_MONITORING=1）
+# 祝日・年末年始は起動しない（停止は何度実行しても安全なので、そのまま流す）。
+# 手動でも起動・停止できる（Actions 画面の「Run workflow」）。
+#
+# - frontend（CloudFront / S3）と monitoring（アラーム・SNS）は止めない。
+#   止めている間も画面は開け、「停止中」の案内を出す。
+# - 構成の変更はこれまでどおり手元で apply する。CI はコードどおりに消す・作るだけ。
+# - Role は environment「demo-schedule」の Job だけが使える（terraform/shared/demo_schedule.tf）。
+#
+# GitHub の schedule は数分〜数十分遅れることがあるため、起動は少し早めにしている。
+# cron は UTC で書く（日本時間 - 9 時間）。
+# ==============================================================================
+
+name: Demo Schedule
+run-name: "Demo Schedule: ${{ github.event_name == 'workflow_dispatch' && inputs.action || (github.event.schedule == '15 23 * * 0-4' && 'start' || 'stop') }}"
+
+on:
+  schedule:
+    - cron: '15 23 * * 0-4'   # 起動: 月〜金 8:15 JST
+    - cron: '0 10 * * 1-5'    # 停止: 月〜金 19:00 JST
+  workflow_dispatch:
+    inputs:
+      action:
+        description: '起動（start）か停止（stop）か'
+        type: choice
+        options: [start, stop]
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+# 起動と停止が重ならないようにする。途中でキャンセルすると中途半端な状態になるため止めない
+concurrency:
+  group: demo-schedule
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-2
+  TF_VERSION: 1.15.8
+  # 起動しない日（日本の祝日・年末年始、2027 年 5 月の無料プラン終了まで）
+  SKIP_DATES: >-
+    2026-12-29 2026-12-30 2026-12-31 2027-01-01
+    2027-01-11 2027-02-11 2027-02-23 2027-03-22
+    2027-04-29 2027-05-03 2027-05-04 2027-05-05
+
+jobs:
+  run:
+    # Docker イメージと Lambda を arm64 でネイティブにビルドするため、arm64 の runner を使う
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    environment: demo-schedule
+    steps:
+      - name: Decide action
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ACTION="${{ inputs.action }}"
+          elif [ "${{ github.event.schedule }}" = "15 23 * * 0-4" ]; then
+            ACTION="start"
+          else
+            ACTION="stop"
+          fi
+          TODAY_JST="$(TZ=Asia/Tokyo date +%F)"
+          if [ "$ACTION" = "start" ] && [ "${{ github.event_name }}" = "schedule" ] \
+             && echo " $SKIP_DATES " | grep -q " $TODAY_JST "; then
+            echo "$TODAY_JST は祝日・休業日のため起動しません"
+            ACTION="skip"
+          fi
+          echo "action=$ACTION" >> "$GITHUB_OUTPUT"
+          echo "実行内容: $ACTION（$TODAY_JST JST）"
+
+      - uses: actions/checkout@v4
+        if: steps.decide.outputs.action != 'skip'
+
+      - uses: actions/setup-go@v5
+        if: steps.decide.outputs.action != 'skip'
+        with:
+          go-version: '1.26'
+          cache-dependency-path: lambdas/*/go.sum
+
+      - uses: pnpm/action-setup@v3
+        if: steps.decide.outputs.action == 'start'
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        if: steps.decide.outputs.action == 'start'
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - uses: hashicorp/setup-terraform@v3
+        if: steps.decide.outputs.action != 'skip'
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          # スクリプトは terraform output -raw の結果を変数に入れるため、wrapper を無効にする
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.decide.outputs.action != 'skip'
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN_DEMO_SCHEDULE }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 7200
+
+      # terraform.tfvars は .gitignore 対象のため、CI では Secret から作る
+      - name: Write terraform.tfvars
+        if: steps.decide.outputs.action != 'skip'
+        env:
+          DB_PASSWORD: ${{ secrets.TF_VAR_DB_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: |
+          cat > terraform/data/terraform.tfvars <<TFVARS
+          environment         = "dev"
+          allowed_admin_cidrs = []
+          db_username         = "flashbuy"
+          db_password         = "${DB_PASSWORD}"
+          db_instance_class   = "db.t4g.micro"
+          redis_node_type     = "cache.t4g.micro"
+          TFVARS
+          cat > terraform/compute/terraform.tfvars <<TFVARS
+          project_name = "flashbuy"
+          environment  = "dev"
+          aws_region   = "${AWS_REGION}"
+          db_password  = "${DB_PASSWORD}"
+          TFVARS
+          cat > terraform/lambda/terraform.tfvars <<TFVARS
+          db_password = "${DB_PASSWORD}"
+          TFVARS
+          cat > terraform/monitoring/terraform.tfvars <<TFVARS
+          environment  = "dev"
+          alert_emails = ["${ALERT_EMAIL}"]
+          TFVARS
+
+      # spindown.sh も Lambda の zip を必要とする（plan で source_code_hash を評価するため）
+      - name: Build Lambda zips
+        if: steps.decide.outputs.action != 'skip'
+        run: |
+          bash lambdas/lottery_drawer/build.sh
+          bash lambdas/order_expirer/build.sh
+
+      - name: Start (spinup.sh)
+        if: steps.decide.outputs.action == 'start'
+        run: bash scripts/spinup.sh
+
+      - name: Stop (spindown.sh)
+        if: steps.decide.outputs.action == 'stop'
+        env:
+          KEEP_MONITORING: '1'
+        run: bash scripts/spindown.sh --yes

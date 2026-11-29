@@ -6,6 +6,7 @@ import { setupAuth, isTokenExpired } from './services/request'
 import { useAuthStore } from './stores/authStore'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
+import DemoStatusBanner from './components/layout/DemoStatusBanner'
 import Home from './pages/Home'
 import FlashList from './pages/FlashList'
 import FlashDetail from './pages/Flash'
@@ -53,6 +54,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <div className="min-h-screen flex flex-col bg-ink">
+          <DemoStatusBanner />
           <Header />
           <main className="flex-1">
             <Routes>

@@ -32,6 +32,7 @@
 #   bash scripts/spindown.sh                       # 確認プロンプトあり
 #   bash scripts/spindown.sh --yes                 # プロンプトなし
 #   DESTROY_FRONTEND=1 bash scripts/spindown.sh    # CloudFront / S3 も削除する
+#   KEEP_MONITORING=1 bash scripts/spindown.sh --yes   # 夜間の自動停止用（アラーム・SNS を残す）
 #
 # 元に戻す: bash scripts/spinup.sh
 # ==============================================================================
@@ -432,6 +433,17 @@ if [[ "$DESTROY_FRONTEND" == "1" ]]; then
   DESTROY_ORDER=(monitoring frontend compute lambda data)
 else
   DESTROY_ORDER=(monitoring compute lambda data)
+fi
+
+# KEEP_MONITORING=1: 夜間の自動停止（demo-schedule.yml）用。monitoring を残す。
+#   monitoring を消すと通知先の SNS も消え、朝に作り直すたびに購読の確認メールが届く。
+#   アラームは treat_missing_data = notBreaching のため、夜間に誤って鳴ることはない。
+#   朝の spinup.sh が monitoring を apply し直し、新しい ALB 等を参照し直す。
+#   ※ 環境を止めたまま monitoring だけを destroy することはできない（参照先が無いため）。
+#     完全に止めるときは、環境が動いている時間に KEEP_MONITORING なしで実行すること。
+if [[ "${KEEP_MONITORING:-0}" == "1" ]]; then
+  warn "KEEP_MONITORING=1 のため monitoring（アラーム・SNS）は残します"
+  DESTROY_ORDER=("${DESTROY_ORDER[@]:1}")
 fi
 
 for d in "${DESTROY_ORDER[@]}"; do

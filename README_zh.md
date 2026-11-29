@@ -16,7 +16,7 @@
 | 期间 | 2026年8月〜10月（约 11 周），个人开发 |
 | 支付 | 模拟实现，服务端有 40% 的概率返回失败 |
 
-> 为了省钱，不用的时候会停掉 API 等资源（见 [7.4](#74-成本)）。页面能打开但没有数据，就是停机中。
+> 为了省钱，API 等资源只在工作日 9:00〜19:00（日本时间）运行（见 [7.4](#74-成本)）。其他时间页面能打开，但没有数据。数据每天早上重建，商品的日期总是新的。
 
 ---
 
@@ -313,11 +313,13 @@ flashList, err := cache.Remember(cache.KeyFlashList, cache.TTLList,
 
 Cognito 不删。重建后用户 ID（`sub`）会变，和初始数据对不上。
 
+工作日晚上和周末由 GitHub Actions（`demo-schedule`）自动停掉。早上用 `spinup.sh` 重建，同时重新导入 DB 初始数据。只在工作日白天运行，每月控制在约 30 美元。告警和通知目标（SNS）不停，所以不用每天早上重新确认订阅。
+
 ### 7.5 Terraform
 
 `terraform/` 分成 9 个目录，state 也各自独立（S3，用 `use_lockfile` 加锁）。经常改的 `compute`・`lambda` 和基本不动的 `data` 等分开，缩小一次 apply 影响的范围。
 
-apply 在本地手动执行。PR 里会自动跑格式检查和 plan，差异在那里确认。
+配置的改动在本地手动 apply。PR 里会自动跑格式检查和 plan，差异在那里确认。CI 只在晚上停止和早上启动时 apply（只是把同样的配置删掉再重建）。
 
 ---
 
@@ -330,6 +332,7 @@ apply 在本地手动执行。PR 里会自动跑格式检查和 plan，差异在
 | `lambda-cd` | 打 `v*` 标签时更新代码，发布新版本，切换别名 `live` |
 | `frontend` | `develop` 发到开发环境，`main` 发到生产（需要审批） |
 | `terraform` | PR 时做格式检查和 plan |
+| `demo-schedule` | 工作日早上启动环境，晚上停止（节假日不启动） |
 | `ci-notify` | CI 失败时自动创建 GitHub Issue |
 
 - Docker 镜像用多阶段构建。用 `CGO_ENABLED=0` 交叉编译成 ARM64，只把 Go 的二进制放进 Alpine

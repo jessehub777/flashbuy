@@ -28,6 +28,12 @@ variable "order_expirer_zip_path" {
   default     = "../../lambdas/order_expirer/dist/order_expirer.zip"
 }
 
+variable "scan_enabled" {
+  type        = bool
+  description = "定期スキャンを動かすか。spinup.sh は DB の初期化が終わるまで false にする（テーブルが無い間のエラーを防ぐため）"
+  default     = true
+}
+
 variable "expirer_scan_minutes" {
   type        = number
   description = "OrderExpirerのバックアップ用スキャン実行間隔（分）。at()による個別取消が本線で、これは登録漏れ・失敗時の保険"

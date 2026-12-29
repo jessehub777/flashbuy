@@ -255,6 +255,7 @@ resource "aws_cloudwatch_event_rule" "lottery_drawer_scan" {
   name                = "${var.project_name}-lottery-drawer-scan-${var.environment}"
   description         = "Scan for undrawn lotteries past draw_at (fallback safety net)"
   schedule_expression = "rate(${var.drawer_scan_minutes} minute${var.drawer_scan_minutes > 1 ? "s" : ""})"
+  state               = var.scan_enabled ? "ENABLED" : "DISABLED"
 
   tags = {
     Name = "${var.project_name}-lottery-drawer-scan-${var.environment}"

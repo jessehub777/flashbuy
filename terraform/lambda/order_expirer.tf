@@ -163,6 +163,7 @@ resource "aws_cloudwatch_event_rule" "order_expirer_scan" {
   name                = "${var.project_name}-order-expirer-scan-${var.environment}"
   description         = "Scan for expired unpaid orders (fallback safety net)"
   schedule_expression = "rate(${var.expirer_scan_minutes} minute${var.expirer_scan_minutes > 1 ? "s" : ""})"
+  state               = var.scan_enabled ? "ENABLED" : "DISABLED"
 
   tags = {
     Name = "${var.project_name}-order-expirer-scan-${var.environment}"

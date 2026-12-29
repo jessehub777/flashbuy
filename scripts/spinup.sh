@@ -18,6 +18,8 @@
 #     ↓
 #   DB に api/init_db.sql を流す（VPC 内の使い捨て Fargate タスク。SQL は frontend の S3 経由）
 #     ↓
+#   lambda（2 回目）         止めておいた定期スキャンを動かす
+#     ↓
 #   monitoring              data source で ALB/RDS/Redis/Lambda を名前引き
 #
 # 注意:
@@ -131,8 +133,10 @@ for fn in lottery-drawer order-expirer; do
       && warn "残っていた Log Group を削除しました: $name" || true
   fi
 done
-tf_apply lambda
-ok "lambda 完了"
+# 定期スキャンは止めた状態で作る。DB の初期化（手順 9）まではテーブルが無く、
+# 毎分のスキャンが必ずエラーになって、アラームのメールが届いてしまうため。
+tf_apply lambda -var scan_enabled=false
+ok "lambda 完了（定期スキャンは DB の初期化後に動かす）"
 
 # ------------------------------------------------------------------------------
 # 5. compute のうち ECR だけ先に作る
@@ -240,6 +244,11 @@ printf '  %s@%s:%s/%s（VPC 内の Fargate タスクから実行）\n' "$DB_USER
 
 bash "$ROOT/scripts/db-run.sh" "$ROOT/api/init_db.sql"
 ok "DB を初期化しました"
+
+# テーブルができたので、手順 4 で止めておいた定期スキャンを動かす
+log "apply: lambda（定期スキャンを有効化）"
+tf_apply lambda
+ok "定期スキャンを有効にしました"
 
 # ------------------------------------------------------------------------------
 # 10. monitoring（ALB/RDS/Redis/Lambda を名前引きするので最後）

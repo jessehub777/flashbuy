@@ -1,12 +1,12 @@
 # ==============================================================================
-# GitHub Actions 用 IAM Role（デモ環境の自動停止・起動 / demo-schedule.yml が使用）
+# GitHub Actions 用 IAM Role（デモ環境の停止・起動 / demo-schedule.yml が使用）
 #
-# 役割: 平日の夜に環境を削除し（spindown.sh）、朝に作り直す（spinup.sh）。
+# 役割: 手動の実行で、環境を削除し（spindown.sh）、作り直す（spinup.sh）。
 #       RDS・VPC・ALB・IAM Role などを作成・削除するため、権限は広い。
 #
 # 使えるのは environment「demo-schedule」で動く Job だけ。
 # この environment を使うのは demo-schedule.yml だけで、
-# main ブランチの schedule / workflow_dispatch からしか起動しない。
+# main ブランチの workflow_dispatch（手動実行）からしか起動しない。
 #
 # 構成の変更（新しいリソースの追加など）はこれまでどおり手元で apply する。
 # CI に任せるのは「同じ構成を消す・作り直す」ことだけ。

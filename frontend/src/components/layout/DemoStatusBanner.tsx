@@ -1,11 +1,9 @@
-// デモ環境の稼働時間のお知らせ
-// API は平日の昼だけ動かしている（夜と土日は費用を抑えるため止めている）。
-// 止まっている時間は API が応答しないので、そのことを画面の上に出す。
+// デモ環境の状態のお知らせ
+// 費用を抑えるため、API は必要なときだけ手動で起動している。
+// 止まっている間は API が応答しないので、そのことを画面の上に出す。
 import { useEffect, useState } from 'react';
 
 type Status = 'checking' | 'running' | 'stopped';
-
-const HOURS = '平日 9:00〜19:00（日本時間）';
 
 export default function DemoStatusBanner() {
   const [status, setStatus] = useState<Status>('checking');
@@ -27,14 +25,14 @@ export default function DemoStatusBanner() {
   if (status === 'stopped') {
     return (
       <div className="bg-flash-dim text-paper text-center font-mono text-[12px] px-4 py-2">
-        ただいまデモ環境は停止しています。稼働時間は {HOURS} です。
+        ただいまデモ環境は停止中です。費用を抑えるため、必要なときだけ起動しています。
       </div>
     );
   }
 
   return (
     <div className="bg-ink-soft text-muted text-center font-mono text-[11px] px-4 py-1.5 border-b border-white/[0.12]">
-      デモ環境の稼働時間：{HOURS}。データは毎朝リセットされます。
+      デモ環境のデータは、起動するたびにリセットされます。
     </div>
   );
 }
